@@ -1,0 +1,112 @@
+{
+  "policy_id": "jiaozi-trade-scope",
+  "version": "2026-11-29-restored",
+  "effective_at": "2026-11-29T16:36:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "status": "active",
+  "supersedes": "2026-11-24-trade-scope.json",
+  "source_user_request": "2026-11-29T16:36+08:00 Tsuru t192u：情报员已恢复原来的扫描范围，交易范围也恢复到 2026-11-24 收窄之前。",
+  "scope_mode": "allow_except_denied",
+  "denied_symbols": [
+    "XAUUSDT",
+    "XAGUSDT",
+    "XPTUSDT",
+    "XPDUSDT",
+    "COPPERUSDT",
+    "CLUSDT",
+    "BZUSDT",
+    "NATGASUSDT",
+    "USDBRLUSDT",
+    "MINIMAXUSDT",
+    "ZHIPUUSDT",
+    "HK0700USDT",
+    "HK1810USDT",
+    "HK1888USDT",
+    "HK0625USDT",
+    "HK0992USDT",
+    "TENCENTUSDT",
+    "POPMARTUSDT",
+    "GIGADEVUSDT",
+    "KUAISHOUUSDT",
+    "MEITUANUSDT",
+    "ZHONGJIUSDT",
+    "BYDUSDT",
+    "XIAOMIUSDT",
+    "CSOPSKHYNIX2LUSDT",
+    "CSOPSAMSUNG2LUSDT",
+    "SKHYNIXUSDT",
+    "SAMSUNGUSDT",
+    "HYUNDAIUSDT",
+    "SAMSUNGEMUSDT",
+    "HANMIUSDT",
+    "LGELECTRONICSUSDT",
+    "NAVERUSDT",
+    "KODEX200USDT",
+    "CXMTUSDT",
+    "UNITREEUSDT",
+    "OPENAIUSDT",
+    "ANTHROPICUSDT",
+    "MOONSHOTUSDT",
+    "OURAUSDT",
+    "PREDICTUSDT",
+    "DEFIUSDT",
+    "BTCDOMUSDT",
+    "ALLUSDT",
+    "SPCXUSD1"
+  ],
+  "denied_prefixes": [
+    "HK"
+  ],
+  "restored": {
+    "altcoin_usdt_perps": "USDT-M perpetual alts, including 4-pool gainers/losers/liquid and intel/michill watchlist names, may be scanned and newly opened again, subject to existing risk rules.",
+    "four_pool_candidates": "Watcher 4-pool candidate prefilter is re-enabled (liquid / gainers / losers / recent intel). Rule-based shortlist only.",
+    "intel_signals": "Recent intel symbols re-enter the fourth candidate pool. Watchlist breakout soft wakes are no longer limited to the five-coin list. DeepSeek scoring / high-score urgent promotion is not restored.",
+    "us_stock_and_us_etf_perps": "US stock / US-listed ETF perps are in scope for alerts and for the trading routine. The 208 EQUITY TradFi names in 2026-11-24-trade-scope.json remain candidates only: a new open still needs per-symbol official documentation that the underlying is a US-listed stock or US-listed ETF. EQUITY/TRADIFI_PERPETUAL is not enough."
+  },
+  "still_excluded_from_new_opens_and_soft_wakes": {
+    "commodity": [
+      "XAUUSDT",
+      "XAGUSDT",
+      "XPTUSDT",
+      "XPDUSDT",
+      "COPPERUSDT",
+      "CLUSDT",
+      "BZUSDT",
+      "NATGASUSDT"
+    ],
+    "fx": [
+      "USDBRLUSDT"
+    ],
+    "non_us_equity_including_hk_tradfi": "HK/KR/CN TradFi and named names such as XIAOMIUSDT, HK1888USDT, HK1810USDT. Symbols starting with HK are also denied.",
+    "premarket_preipo": [
+      "OPENAIUSDT",
+      "ANTHROPICUSDT",
+      "MOONSHOTUSDT",
+      "OURAUSDT",
+      "PREDICTUSDT"
+    ],
+    "crypto_index": [
+      "DEFIUSDT",
+      "BTCDOMUSDT",
+      "ALLUSDT"
+    ],
+    "non_usdt_quote": [
+      "SPCXUSD1"
+    ]
+  },
+  "existing_out_of_scope_exposures": "If any open position, SL, or TP is in a denied name, keep managing it to exit/protect; do not strip protection or force-cancel because of this restore. No new adds or scale-ins on denied names.",
+  "risk_and_leverage_unchanged": "Single-trade risk remains 5–10% of trading budget; leverage band 10–20x and all approved 4b/4c/4d/4e, trailing, no-chase, US-open first-hour, and thin-book rules stay. Scope restore is not a risk-parameter or cadence change.",
+  "deepseek": "Runtime trading path and candidate prefilter must not call DeepSeek. Rule-based 4-pool only. Do not restore DS candidate pre-screening.",
+  "watcher": {
+    "scope_path": "trading/policies/2026-11-29-trade-scope-restored.json",
+    "four_pool_cadence": "Same as pre-2026-11-24: each 5-minute cycle may fetch ticker/24hr, premiumIndex, and 4h/1h/15m klines on the pool union (typically ~60 symbols). That is the original request rhythm, not an increase. DeepSeek 30-minute calls are not restored.",
+    "four_pool_universe": "load_exchange_info still keeps contractType==PERPETUAL and quoteAsset=USDT only, so TradFi (US stocks and excluded commodities/HK names) are not in the 4-pool. US stock/ETF soft wakes can still fire from watch_levels or intel watchlist if the symbol is not denied.",
+    "watch_levels": "Not restored from the 2026-11-24 pre-scope snapshot (prices would be stale). Trading runs rewrite watch_levels.json. Empty levels mean no level hits until rewritten.",
+    "binance_egress": "All Binance requests must go through binance_egress. No direct fapi fallback."
+  },
+  "candidate_open_rule": {
+    "us_stock_or_us_etf": "Per-symbol official documentation must verify US-listed stock or US-listed ETF identity before any new entry. Unverified/unknown: do not open. EQUITY/TRADIFI_PERPETUAL is insufficient.",
+    "denied_names": "Do not open denied symbols (commodity, FX, non-US equity including HK TradFi, pre-IPO, crypto index, non-USDT)."
+  },
+  "policy_note": "Restored 2026-11-29 after Tsuru t192u. The 2026-11-24 five-coin whitelist (BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT, XRPUSDT) is no longer the trading universe. Code must read this file, not the superseded 2026-11-24 allowed_symbols list."
+}
